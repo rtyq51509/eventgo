@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>EventGo · Demo Booking System (with Defects)</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'Inter', 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #f4f7fc;
+      color: #1e2a3e;
+      padding: 24px 20px;
+    }
+
+    /* main container */
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* header area */
+    .header {
+      background: white;
+      border-radius: 2rem;
+      padding: 1rem 2rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,0,0,0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .logo h1 {
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #0b3b5f, #1b7b6e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .logo p {
+      font-size: 0.75rem;
+      color: #5f6c7a;
+    }
+    .auth-badge {
+      background: #f1f5f9;
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    button, .btn-like {
+      background: #1e4668;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.85rem;
+    }
+    button:hover {
+      background: #0f2c44;
+      transform: scale(0.97);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #1e4668;
+      color: #1e4668;
+    }
+    .btn-outline:hover {
+      background: #eef2ff;
+    }
+    .btn-danger {
+      background: #b91c1c;
+    }
+    .btn-danger:hover {
+      background: #7f1a1a;
+    }
+
+    /* two column layout */
+    .dashboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+    .profile-panel {
+      flex: 1.2;
+      min-width: 280px;
+      background: white;
+      border-radius: 1.8rem;
+      padding: 1.5rem;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+      height: fit-content;
+    }
+    .events-panel {
+      flex: 3;
+      min-width: 300px;
+    }
+
+    /* profile cards */
+    .profile-card {
+      margin-bottom: 2rem;
+    }
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      border-left: 5px solid #1b7b6e;
+      padding-left: 12px;
+      margin-bottom: 1rem;
+    }
+    .info-row {
+      margin: 12px 0;
+      display: flex;
+      justify-content: space-between;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 20px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      margin-top: 5px;
+    }
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.8rem;
+      margin-top: 6px;
+    }
+    .success-msg {
+      color: #15803d;
+    }
+    .event-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+    .event-card {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transition: all 0.2s;
+    }
+    .event-card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 0.3rem;
+    }
+    .event-meta {
+      font-size: 0.8rem;
+      color: #4b5563;
+      margin: 8px 0;
+    }
+    .price {
+      font-weight: 800;
+      color: #0f3b2c;
+      margin: 10px 0;
+    }
+    .rating {
+      background: #fef9e3;
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .filter-bar {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+      margin-bottom: 1.5rem;
+    }
+    .filter-group {
+      flex: 1;
+      min-width: 140px;
+    }
+    .filter-group label {
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+    hr {
+      margin: 1rem 0;
+    }
+    .booking-list-item {
+      background: #f8fafc;
+      border-radius: 1rem;
+      padding: 10px;
+      margin: 8px 0;
+      font-size: 0.8rem;
+    }
+    /* modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white;
+      max-width: 500px;
+      width: 90%;
+      border-radius: 2rem;
+      padding: 1.8rem;
+      position: relative;
+    }
+    .close-modal {
+      float: right;
+      font-size: 1.8rem;
+      cursor: pointer;
+    }
+    .star-rating {
+      display: flex;
+      gap: 0.5rem;
+      margin: 10px 0;
+    }
+    .star {
+      font-size: 28px;
+      cursor: pointer;
+      color: #ccc;
+    }
+    .star.active {
+      color: #f5b042;
+    }
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 0.7rem;
+      color: #6c757d;
+    }
+    @media (max-width: 800px) {
+      .dashboard {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <div class="logo">
+      <h1>🎟 EventGo</h1>
+      <p>Book · Experience · Celebrate</p>
+    </div>
+    <div id="userStatusArea" class="auth-badge">
+      <!-- dynamic user status -->
+    </div>
+  </div>
+
+  <div class="dashboard">
+    <!-- LEFT PANEL: Profile, Bookings, Edit Profile -->
+    <div class="profile-panel" id="profilePanel">
+      <div id="authForms">
+        <!-- Login & Register sections (visible when not logged in) -->
+        <div id="loginSection">
+          <div class="section-title">🔐 Login</div>
+          <input type="email" id="loginEmail" placeholder="Email" autocomplete="off">
+          <input type="password" id="loginPassword" placeholder="Password">
+          <button id="loginBtn" style="margin-top: 12px;">Sign In</button>
+          <div id="loginErrorMsg" class="error-msg"></div>
+          <p style="margin-top: 12px; font-size: 0.8rem;">Demo: test@eventgo.com / pass123</p>
+          <hr>
+        </div>
+        <div id="registerSection">
+          <div class="section-title">📝 Register</div>
+          <input type="text" id="regName" placeholder="Full Name">
+          <input type="email" id="regEmail" placeholder="Email">
+          <input type="password" id="regPassword" placeholder="Password">
+          <button id="registerBtn">Create Account</button>
+          <div id="regErrorMsg" class="error-msg"></div>
+        </div>
+      </div>
+
+      <div id="loggedInPanel" style="display: none;">
+        <div class="profile-card">
+          <div class="section-title">👤 My Profile</div>
+          <div><strong>Name:</strong> <span id="profileName"></span></div>
+          <div><strong>Email:</strong> <span id="profileEmail"></span></div>
+          <button id="editProfileBtn" class="btn-outline" style="margin-top: 10px;">✏️ Edit Profile</button>
+          <div id="editProfileForm" style="display: none; margin-top: 15px;">
+            <input type="text" id="editName" placeholder="New Name">
+            <input type="email" id="editEmail" placeholder="New Email">
+            <button id="saveProfileBtn">Save Changes</button>
+            <button id="cancelEditBtn" class="btn-outline">Cancel</button>
+            <div id="profileUpdateMsg" class="error-msg"></div>
+          </div>
+        </div>
+        <div class="profile-card">
+          <div class="section-title">📅 My Bookings</div>
+          <div id="bookingsList">No bookings yet.</div>
+        </div>
+        <button id="logoutBtn" class="btn-danger" style="width: 100%;">🚪 Logout</button>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: Events + Search + Reviews -->
+    <div class="events-panel">
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label>🔍 Category</label>
+          <select id="categoryFilter">
+            <option value="all">All categories</option>
+            <option value="Music">🎵 Music</option>
+            <option value="Tech">💻 Tech</option>
+            <option value="Art">🎨 Art</option>
+            <option value="Sports">⚽ Sports</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>📍 Location</label>
+          <input type="text" id="locationFilter" placeholder="e.g., New York, Online" autocomplete="off">
+        </div>
+        <div class="filter-group">
+          <button id="searchBtn">🔎 Search Events</button>
+        </div>
+      </div>
+      <div class="section-title">🎡 Upcoming Events</div>
+      <div id="eventsContainer" class="event-grid">
+        <!-- dynamic events -->
+      </div>
+    </div>
+  </div>
+  <footer> demo booking site </footer>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div id="paymentModal" class="modal">
+  <div class="modal-content">
+    <span class="close-modal" id="closePaymentModal">&times;</span>
+    <h3>💳 Complete Payment</h3>
+    <p id="paymentEventTitle"></p>
+    <p>Quantity: <span id="payQuantity"></span> | Total: $<span id="payTotal"></span></p>
+    <label>Card Number (defect: any number ending with 0000 fails)</label>
+    <input type="text" id="cardNumber" placeholder="4242 4242 4242 4242">
+    <label>Expiry (MM/YY)</label>
+    <input type="text" id="expiry" placeholder="12/28">
+    <label>CVV</label>
+    <input type="text" id="cvv" placeholder="123">
+    <div id="paymentError" class="error-msg"></div>
+    <button id="confirmPayBtn" style="margin-top: 15px;">💸 Pay Now</button>
+  </div>
+</div>
+
+<!-- REVIEW MODAL (view & add) -->
+<div id="reviewModal" class="modal">
+  <div class="modal-content">
+    <span class="close-modal" id="closeReviewModal">&times;</span>
+    <h3>⭐ Reviews & Ratings</h3>
+    <div id="reviewEventName"></div>
+    <div id="existingReviewsList" style="max-height: 200px; overflow-y: auto; margin: 12px 0;"></div>
+    <hr>
+    <h4>Submit your review</h4>
+    <div class="star-rating" id="starRatingWidget">
+      <!-- js stars -->
+    </div>
+    <textarea id="reviewComment" rows="2" placeholder="Share your experience..."></textarea>
+    <button id="submitReviewBtn">📝 Submit Review (defect: rating<2 stars fails)</button>
+    <div id="reviewFeedback" class="error-msg"></div>
+  </div>
+</div>
+
+<script>
+  // ---------- DATA MODELS (localStorage) ----------
+  let currentUser = null;
+  let events = [];
+  let users = [];
+  let bookings = [];
+  let reviews = [];
+
+  // Helper: load/store
+  function loadData() {
+    if (localStorage.getItem('eventgo_users')) users = JSON.parse(localStorage.getItem('eventgo_users'));
+    else {
+      users = [{ id: "u1", name: "Test User", email: "test@eventgo.com", password: "pass123" }];
+      localStorage.setItem('eventgo_users', JSON.stringify(users));
+    }
+    if (localStorage.getItem('eventgo_events')) events = JSON.parse(localStorage.getItem('eventgo_events'));
+    else {
+      events = [
+        { id: "e1", title: "Summer Music Fest", category: "Music", location: "New York", date: "Aug 15, 2025", price: 45, img: "🎤" },
+        { id: "e2", title: "AI Summit 2025", category: "Tech", location: "San Francisco", date: "Sep 10, 2025", price: 120, img: "🤖" },
+        { id: "e3", title: "Art Gala Night", category: "Art", location: "Paris (Online)", date: "Oct 5, 2025", price: 25, img: "🎨" },
+        { id: "e4", title: "Champions League Final", category: "Sports", location: "London", date: "Jun 1, 2025", price: 89, img: "⚽" },
+        { id: "e5", title: "Jazz & Blues", category: "Music", location: "Chicago", date: "Jul 20, 2025", price: 35, img: "🎷" }
+      ];
+      localStorage.setItem('eventgo_events', JSON.stringify(events));
+    }
+    if (localStorage.getItem('eventgo_bookings')) bookings = JSON.parse(localStorage.getItem('eventgo_bookings'));
+    else bookings = [];
+    if (localStorage.getItem('eventgo_reviews')) reviews = JSON.parse(localStorage.getItem('eventgo_reviews'));
+    else reviews = [];
+  }
+
+  function saveUsers() { localStorage.setItem('eventgo_users', JSON.stringify(users)); }
+  function saveBookings() { localStorage.setItem('eventgo_bookings', JSON.stringify(bookings)); }
+  function saveReviews() { localStorage.setItem('eventgo_reviews', JSON.stringify(reviews)); }
+
+  // Helper: compute average rating for event
+  function getEventRating(eventId) {
+    const eventReviews = reviews.filter(r => r.eventId === eventId);
+    if (eventReviews.length === 0) return null;
+    const avg = eventReviews.reduce((sum, r) => sum + r.rating, 0) / eventReviews.length;
+    return avg.toFixed(1);
+  }
+
+  function getReviewCount(eventId) {
+    return reviews.filter(r => r.eventId === eventId).length;
+  }
+
+  // Render events with filters
+  function renderEvents() {
+    const cat = document.getElementById('categoryFilter').value;
+    const loc = document.getElementById('locationFilter').value.toLowerCase();
+    let filtered = events.filter(ev => {
+      if (cat !== 'all' && ev.category !== cat) return false;
+      if (loc && !ev.location.toLowerCase().includes(loc)) return false;
+      return true;
+    });
+    const container = document.getElementById('eventsContainer');
+    if (filtered.length === 0) {
+      container.innerHTML = '<div style="padding: 2rem; text-align:center;">🎭 No events match your search.</div>';
+      return;
+    }
+    container.innerHTML = filtered.map(ev => {
+      const avgRating = getEventRating(ev.id);
+      const ratingHtml = avgRating ? `⭐ ${avgRating} (${getReviewCount(ev.id)})` : '📝 No reviews';
+      return `
+        <div class="event-card">
+          <h3>${ev.img || '🎟️'} ${ev.title}</h3>
+          <div class="event-meta">📅 ${ev.date} | 📍 ${ev.location}</div>
+          <div class="event-meta">🎭 ${ev.category}</div>
+          <div class="price">💰 $${ev.price}</div>
+          <div class="rating">${ratingHtml}</div>
+          <div class="card-actions">
+            <button class="book-event-btn" data-id="${ev.id}" data-title="${ev.title}" data-price="${ev.price}">🎫 Book Tickets</button>
+            <button class="review-event-btn" data-id="${ev.id}" data-title="${ev.title}">✍️ Rate/Review</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // attach booking & review listeners
+    document.querySelectorAll('.book-event-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        if (!currentUser) { alert("⚠️ Please login to book tickets."); return; }
+        const eventId = btn.dataset.id;
+        const title = btn.dataset.title;
+        const price = parseFloat(btn.dataset.price);
+        showPaymentModal(eventId, title, price);
+      });
+    });
+    document.querySelectorAll('.review-event-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        if (!currentUser) { alert("⚠️ Please login to submit reviews."); return; }
+        const eventId = btn.dataset.id;
+        const title = btn.dataset.title;
+        showReviewModal(eventId, title);
+      });
+    });
+  }
+
+  // ----- PAYMENT WITH DEFECT -----
+  let currentBookingEvent = null;
+  let selectedQuantity = 1;
+
+  function showPaymentModal(eventId, title, price) {
+    currentBookingEvent = { id: eventId, title, price };
+    selectedQuantity = 1; // default quantity can be changed via prompt? We'll add small quantity inside modal
+    document.getElementById('paymentEventTitle').innerHTML = `<strong>${title}</strong>`;
+    document.getElementById('payQuantity').innerText = selectedQuantity;
+    const total = (selectedQuantity * price).toFixed(2);
+    document.getElementById('payTotal').innerText = total;
+    document.getElementById('paymentError').innerText = '';
+    document.getElementById('cardNumber').value = '';
+    document.getElementById('expiry').value = '';
+    document.getElementById('cvv').value = '';
+    // add dynamic quantity adjuster quick
+    const qtyContainer = document.getElementById('paymentEventTitle').parentNode;
+    if (!document.getElementById('qtyAdjuster')) {
+      const qtyDiv = document.createElement('div');
+      qtyDiv.id = 'qtyAdjuster';
+      qtyDiv.style.margin = '10px 0';
+      qtyDiv.innerHTML = `<label>🎟️ Quantity: </label><button id="qtyMinus">-</button> <span id="qtyValue">1</span> <button id="qtyPlus">+</button>`;
+      document.getElementById('paymentEventTitle').after(qtyDiv);
+    }
+    document.getElementById('qtyValue').innerText = selectedQuantity;
+    const minusBtn = document.getElementById('qtyMinus');
+    const plusBtn = document.getElementById('qtyPlus');
+    const updateQty = () => {
+      if (selectedQuantity < 1) selectedQuantity = 1;
+      document.getElementById('qtyValue').innerText = selectedQuantity;
+      const newTotal = (selectedQuantity * currentBookingEvent.price).toFixed(2);
+      document.getElementById('payTotal').innerText = newTotal;
+      document.getElementById('payQuantity').innerText = selectedQuantity;
+    };
+    minusBtn.onclick = () => { if (selectedQuantity > 1) { selectedQuantity--; updateQty(); } };
+    plusBtn.onclick = () => { selectedQuantity++; updateQty(); };
+    document.getElementById('paymentModal').style.display = 'flex';
+  }
+
+  function processPaymentAndBook(cardNumber) {
+    // DEFECT: payment fails if card number includes "0000" (simulate gateway defect)
+    const totalAmount = (selectedQuantity * currentBookingEvent.price).toFixed(2);
+    if (cardNumber.includes('0000')) {
+      document.getElementById('paymentError').innerText = '❌ Defect: Payment gateway failed (card contains 0000). Please use another card.';
+      return false;
+    }
+    // additional random defect: 30% chance fail (showing system fail)
+    if (Math.random() < 0.2) {   // 20% random defect
+      document.getElementById('paymentError').innerText = '⚠️ Random defect: Payment processor timeout. Try again.';
+      return false;
+    }
+    // Success
+    // create booking record
+    const newBooking = {
+      id: 'b' + Date.now(),
+      userId: currentUser.id,
+      eventId: currentBookingEvent.id,
+      eventTitle: currentBookingEvent.title,
+      quantity: selectedQuantity,
+      totalPrice: totalAmount,
+      bookingDate: new Date().toISOString()
+    };
+    bookings.push(newBooking);
+    saveBookings();
+    alert(`✅ Payment successful! ${selectedQuantity} ticket(s) booked for ${currentBookingEvent.title}.`);
+    closePaymentModal();
+    renderProfileAndBookings();
+    return true;
+  }
+
+  // REVIEW modal with defect (rating <2 fails)
+  let currentReviewEventId = null;
+  let currentReviewEventTitle = null;
+  let selectedRating = 0;
+
+  function showReviewModal(eventId, title) {
+    currentReviewEventId = eventId;
+    currentReviewEventTitle = title;
+    selectedRating = 0;
+    document.getElementById('reviewEventName').innerHTML = `<strong>${title}</strong>`;
+    // load existing reviews
+    const revs = reviews.filter(r => r.eventId === eventId);
+    const reviewsHtml = revs.length ? revs.map(r => `<div><strong>${r.userName}</strong> ⭐${r.rating}/5: ${r.comment}</div><hr>`).join('') : '<em>No reviews yet. Be the first!</em>';
+    document.getElementById('existingReviewsList').innerHTML = reviewsHtml;
+    // build star widget
+    const starContainer = document.getElementById('starRatingWidget');
+    starContainer.innerHTML = '';
+    for (let i=1; i<=5; i++) {
+      const starSpan = document.createElement('span');
+      starSpan.innerText = '★';
+      starSpan.classList.add('star');
+      if (i <= selectedRating) starSpan.classList.add('active');
+      starSpan.dataset.value = i;
+      starSpan.addEventListener('click', () => {
+        selectedRating = i;
+        document.querySelectorAll('#starRatingWidget .star').forEach((s,idx) => {
+          if (idx < i) s.classList.add('active');
+          else s.classList.remove('active');
+        });
+      });
+      starContainer.appendChild(starSpan);
+    }
+    document.getElementById('reviewComment').value = '';
+    document.getElementById('reviewFeedback').innerText = '';
+    document.getElementById('reviewModal').style.display = 'flex';
+  }
+
+  function submitReview() {
+    if (!currentReviewEventId) return;
+    const comment = document.getElementById('reviewComment').value.trim();
+    // DEFECT: rating less than 2 stars fails (defect: review service requires minimum 2 stars)
+    if (selectedRating < 2) {
+      document.getElementById('reviewFeedback').innerText = '❌ Defect: Review service failure — rating must be at least 2 stars (simulated error).';
+      return;
+    }
+    if (comment === "") {
+      document.getElementById('reviewFeedback').innerText = 'Please write a comment.';
+      return;
+    }
+    // another defect: if comment includes 'fail' word, shows error "defective review validator"
+    if (comment.toLowerCase().includes('fail')) {
+      document.getElementById('reviewFeedback').innerText = '⚠️ Defect: Review validator rejects messages containing "fail". Please rephrase.';
+      return;
+    }
+    const newReview = {
+      id: 'rev'+Date.now(),
+      eventId: currentReviewEventId,
+      userId: currentUser.id,
+      userName: currentUser.name,
+      rating: selectedRating,
+      comment: comment,
+      date: new Date().toISOString()
+    };
+    reviews.push(newReview);
+    saveReviews();
+    document.getElementById('reviewFeedback').innerText = '✅ Review submitted (with defects bypassed).';
+    setTimeout(() => {
+      closeReviewModal();
+      renderEvents(); // refresh ratings on events
+    }, 1000);
+  }
+
+  function closePaymentModal() {
+    document.getElementById('paymentModal').style.display = 'none';
+    const adj = document.getElementById('qtyAdjuster');
+    if (adj) adj.remove();
+    currentBookingEvent = null;
+  }
+  function closeReviewModal() {
+    document.getElementById('reviewModal').style.display = 'none';
+    currentReviewEventId = null;
+  }
+
+  // Profile & bookings render
+  function renderProfileAndBookings() {
+    if (!currentUser) return;
+    document.getElementById('profileName').innerText = currentUser.name;
+    document.getElementById('profileEmail').innerText = currentUser.email;
+    const userBookings = bookings.filter(b => b.userId === currentUser.id);
+    const bookingsDiv = document.getElementById('bookingsList');
+    if (userBookings.length === 0) bookingsDiv.innerHTML = '📭 No tickets booked yet.';
+    else {
+      bookingsDiv.innerHTML = userBookings.map(b => `<div class="booking-list-item">🎟️ ${b.eventTitle} · ${b.quantity} ticket(s) · $${b.totalPrice}</div>`).join('');
+    }
+  }
+
+  function updateUIByAuth() {
+    const authFormsDiv = document.getElementById('authForms');
+    const loggedPanel = document.getElementById('loggedInPanel');
+    const userStatus = document.getElementById('userStatusArea');
+    if (currentUser) {
+      authFormsDiv.style.display = 'none';
+      loggedPanel.style.display = 'block';
+      userStatus.innerHTML = `👋 Welcome, ${currentUser.name} | <button id="quickLogout" class="btn-outline" style="padding: 4px 12px;">Logout</button>`;
+      renderProfileAndBookings();
+      document.getElementById('quickLogout')?.addEventListener('click', () => logout());
+    } else {
+      authFormsDiv.style.display = 'block';
+      loggedPanel.style.display = 'none';
+      userStatus.innerHTML = `🔓 Not logged in`;
+    }
+    renderEvents();
+  }
+
+  // Auth functions with login error
+  function login(email, password) {
+    const user = users.find(u => u.email === email && u.password === password);
+    if (!user) {
+      document.getElementById('loginErrorMsg').innerText = '❌ Login error: Invalid credentials (defect: case-sensitive / wrong password)';
+      return false;
+    }
+    currentUser = user;
+    document.getElementById('loginErrorMsg').innerText = '';
+    updateUIByAuth();
+    return true;
+  }
+
+  function register(name, email, password) {
+    if (!name || !email || !password) {
+      document.getElementById('regErrorMsg').innerText = 'All fields required.';
+      return false;
+    }
+    if (users.find(u => u.email === email)) {
+      document.getElementById('regErrorMsg').innerText = 'Email already exists.';
+      return false;
+    }
+    const newUser = { id: 'u'+Date.now(), name: name, email: email, password: password };
+    users.push(newUser);
+    saveUsers();
+    currentUser = newUser;
+    document.getElementById('regErrorMsg').innerText = '';
+    updateUIByAuth();
+    return true;
+  }
+
+  function logout() {
+    currentUser = null;
+    updateUIByAuth();
+  }
+
+  function editProfile(newName, newEmail) {
+    if (!currentUser) return;
+    if (newEmail && users.some(u => u.email === newEmail && u.id !== currentUser.id)) {
+      document.getElementById('profileUpdateMsg').innerText = 'Email already taken.';
+      return false;
+    }
+    currentUser.name = newName || currentUser.name;
+    currentUser.email = newEmail || currentUser.email;
+    const idx = users.findIndex(u => u.id === currentUser.id);
+    if (idx !== -1) users[idx] = currentUser;
+    saveUsers();
+    document.getElementById('profileUpdateMsg').innerText = 'Profile updated!';
+    renderProfileAndBookings();
+    updateUIByAuth();
+    return true;
+  }
+
+  // event listeners & initialization
+  document.addEventListener('DOMContentLoaded', () => {
+    loadData();
+    updateUIByAuth();
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const email = document.getElementById('loginEmail').value;
+      const pwd = document.getElementById('loginPassword').value;
+      login(email, pwd);
+    });
+    document.getElementById('registerBtn').addEventListener('click', () => {
+      const name = document.getElementById('regName').value;
+      const email = document.getElementById('regEmail').value;
+      const pwd = document.getElementById('regPassword').value;
+      register(name, email, pwd);
+    });
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+    document.getElementById('searchBtn').addEventListener('click', renderEvents);
+    document.getElementById('categoryFilter').addEventListener('change', renderEvents);
+    document.getElementById('locationFilter').addEventListener('input', renderEvents);
+    // profile edit
+    document.getElementById('editProfileBtn').addEventListener('click', () => {
+      document.getElementById('editProfileForm').style.display = 'block';
+      document.getElementById('editName').value = currentUser.name;
+      document.getElementById('editEmail').value = currentUser.email;
+    });
+    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      const newName = document.getElementById('editName').value;
+      const newEmail = document.getElementById('editEmail').value;
+      editProfile(newName, newEmail);
+      document.getElementById('editProfileForm').style.display = 'none';
+    });
+    document.getElementById('cancelEditBtn').addEventListener('click', () => {
+      document.getElementById('editProfileForm').style.display = 'none';
+    });
+    document.getElementById('confirmPayBtn').addEventListener('click', () => {
+      const card = document.getElementById('cardNumber').value.replace(/\s/g, '');
+      processPaymentAndBook(card);
+    });
+    document.getElementById('closePaymentModal').addEventListener('click', closePaymentModal);
+    document.getElementById('closeReviewModal').addEventListener('click', closeReviewModal);
+    document.getElementById('submitReviewBtn').addEventListener('click', submitReview);
+    window.onclick = (e) => {
+      if (e.target === document.getElementById('paymentModal')) closePaymentModal();
+      if (e.target === document.getElementById('reviewModal')) closeReviewModal();
+    };
+  });
+</script>
+</body>
+</html>
